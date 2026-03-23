@@ -6,7 +6,7 @@ export async function gerarPdfAluno(aluno) {
 
     if (aluno.foto) {
         const base64 = fs.readFileSync(aluno.foto).toString('base64');
-        fotoHtml = `<img src="data:image/jpeg;base64,${base64}" width="120"/>`;
+        fotoHtml = '<img src="data:image/jpeg;base64,${base64}" width="120" />';
     }
 
     const html = `
@@ -25,31 +25,32 @@ export async function gerarPdfAluno(aluno) {
     return htmlPdf.generatePdf({ content: html }, { format: 'A4' });
 }
 
-
-export async function gerarPdfTodos(alunoRoutes) {
-    const linhas = alunos.map(
-        (a) => `
+export async function gerarPdfTodos(alunos) {
+    const linhas = alunos
+        .map(
+            (a) => `
             <tr>
                 <td>${a.nome}</td>
                 <td>${a.escola || '-'}</td>
                 <td>${a.turma || '-'}</td>
                 <td>${a.foto || '-'}</td>
-                </tr>`,
-    )
+            </tr>`,
+        )
         .join('');
-    const html = `<h1 style="text-align: center"> Relatorio de alunos </h1>
-        <table border="1" cellspacing="0" cellspacing="8">
+
+    const html = `
+    <h1 style="text-align: center;"> Relatório de Alunos </h1>
+
+    <table border="1" cellpadding="8" cellspacing="0">
         <tr>
-        <th>Nome</th>
-        <th>Escola</th>
-        <th>Turma</th>
-        <th>Foto</th>
+            <th> Nome </th>
+            <th> Escola </th>
+            <th> Turma </th>
+            <th> Foto </th>
         </tr>
- ${linhas}
- </table>
-<p>Total: ${alunos.lenght} alunos </p>
-        `;
-    return htmlPdf.generatePdf({ content: html }, {
-        format: 'A4'
-    })
+        ${linhas}
+    </table>
+    <p> Total: ${alunos.length} alunos</p>`;
+
+    return htmlPdf.generatePdf({ content: html }, { format: 'A4' });
 }
